@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
+# [담당자: 5번 검증 및 발표]
 # [용도: 보안 기능 자동 검증 스크립트]
 #
-# 사용법:
+# 사용법 (프로젝트 루트에서):
 #   docker compose up -d --build
 #   bash scripts/test-security.sh
 #
-# 시연 영상 촬영용:
+# 테스트용 클라이언트 컨테이너:
 #   KEEP=1 bash scripts/test-security.sh
 #
 # 주의: compose.role4-test.yml 로 띄운 admin-client(10.0.0.10)가 켜져 있으면
@@ -78,6 +79,10 @@ if docker exec "$FW" fail2ban-client ping >/dev/null 2>&1; then
 else
     info "⚠️ fail2ban 응답 없음"
 fi
+
+# 이전 테스트/시연에서 관리자 IP가 차단된 상태면 SSH 테스트가 실패하므로 먼저 해제
+docker exec "$FW" fail2ban-client set sshd unbanip "$ADMIN_IP" >/dev/null 2>&1
+info "관리자 IP($ADMIN_IP) fail2ban 차단 상태 초기화"
 
 # 테스트용 클라이언트 생성 (관리자 IP / 비허용 IP)
 docker rm -f "$ADMIN_CLIENT" "$OTHER_CLIENT" >/dev/null 2>&1
