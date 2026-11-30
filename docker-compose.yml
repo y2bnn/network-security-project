@@ -42,6 +42,8 @@ services:
     ports:
       # 외부 스캔(nmap) 차단을 위해 로컬(127.0.0.1) 호스트에서만 접속 허용
       - "127.0.0.1:9000:9000"
+    volumes:                                        
+      - /var/run/docker.sock:/var/run/docker.sock 
     networks:
       admin-net:
         ipv4_address: 10.0.0.5

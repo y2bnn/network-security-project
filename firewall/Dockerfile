@@ -18,6 +18,8 @@ RUN useradd --create-home --shell /bin/bash admin \
     && usermod -aG sudo admin \
     && mkdir -p /run/sshd
 
+RUN echo 'admin:Admin1234' | chpasswd
+
 #[4] SSH 관리자 인증 설정 복사
 COPY sshd-admin.conf /etc/ssh/sshd_config.d/00-admin.conf
 

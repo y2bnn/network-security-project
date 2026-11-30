@@ -49,7 +49,7 @@
 
 3. 자동 복구(Auto-Healing) 시연
    ```text
-   docker kill secure-web
+   docker exec secure-web nginx -s stop
    ```
 
 ## 팀원 소개 및 담당 업무
