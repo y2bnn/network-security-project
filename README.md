@@ -27,29 +27,42 @@
 .
 ├── docker-compose.yml       # 3계층 망 분리 및 전체 인프라 통합 컴포즈
 ├── firewall/
-│   ├── Dockerfile           # 방화벽 컨테이너 이미지 설정 (iptables, fail2ban)
-│   └── setup-rules.sh       # 방화벽 룰셋 자동 적용 및 SSH/Fail2ban 연동 스크립트
+│   ├── Dockerfile           # 방화벽 컨테이너 이미지 설정 (iptables, fail2ban, rsyslog)
+│   ├── setup-rules.sh       # 방화벽 룰셋 자동 적용 및 SSH/Fail2ban 연동 스크립트
+│   ├── sshd-admin.conf      # SSH 관리자 인증 및 IPv4 전용 설정
+│   └── sshd-jail.conf       # Fail2ban SSH 차단 정책 설정
 ├── web-server/
 │   ├── Dockerfile           # 웹서버 이미지 설정 (Nginx, curl 설치)
 │   ├── nginx.conf           # Nginx 웹서버 구성 파일
-│   └── index.html           # 보안 관제 센터 콘셉트의 메인 대시보드 페이지
+│   ├── index.html           # 보안 관제 센터 콘셉트의 메인 대시보드 페이지
+│   ├── 403.html             # 접근 차단(403) 커스텀 에러 페이지
+│   └── 404.html             # 페이지 없음(404) 커스텀 에러 페이지
 └── scripts/
     └── test-security.sh     # 보안성 테스트 및 검증 자동화 스크립트
 ```
 
-## 실행 방법 (Quick Start)
+## 실행 및 검증 방법 (Quick Start)
 
-1. 저장소 클론 및 프로젝트 디렉토리 이동 후, 아래 명령어로 컨테이너를 빌드하고 백그라운드에서 실행합니다.
-   ```text
+1. **전체 인프라 빌드 및 실행**
+   저장소 클론 및 프로젝트 디렉토리 이동 후, 아래 명령어로 컨테이너를 빌드하고 백그라운드에서 실행합니다.
+   ```bash
    docker-compose up -d --build
    ```
 
-2. 웹서버 정상 동작 확인 (메인 관제 페이지 접속)
-   - 방화벽을 거쳐 80번 포트로 접속하여 `index.html` 대시보드 화면 확인
+2. **보안성 자동 검증 스크립트 실행 (10개 항목 일괄 점검)**
+    웹 접속, 포트 스캔, SSH 접근 제어, 자동 복구, Fail2ban 차단이 정상 동작하는지 한 번에 검증합니다.
+   ```bash
+   bash scripts/test-security.sh
+   ```
 
-3. 자동 복구(Auto-Healing) 시연
-   ```text
-   docker exec secure-web nginx -s stop
+3. **수동 동작 확인 (참고)**
+    - 웹서버 접속: 브라우저에서 http://localhost 접속 후 메인 관제 대시보드 화면 확인
+
+    - 관리자 관제 대시보드(Portainer): 브라우저에서 http://127.0.0.1:9000 접속
+
+    - 자동 복구(Auto-Healing) 시연:
+   ```bash
+    docker exec secure-web nginx -s stop
    ```
 
 ## 팀원 소개 및 담당 업무
